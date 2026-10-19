@@ -35,12 +35,12 @@ html: `
     <p>
       I am a senior programme and transformation leader with 20+ years of experience delivering 
       large-scale digital transformation, ERP implementations, and AI-enabled change programmes 
-      across the UAE and GCC. My work spans Oracle, Microsoft Dynamics 365, ERPNext, and Azure 
+      across the UAE and GCC. My work spans Oracle, Microsoft Dynamics 365, IFS, and Azure 
       SaaS platforms — driving measurable outcomes across finance, operations, and technology functions.
     </p>
 
     <p>
-      I hold a PMP certification and am actively pursuing Director and Head-of-function roles in 
+      I hold a PMP certification and am actively pursuing suitable roles in 
       Digital Transformation, IT Delivery, and Programme Management. I am open to opportunities 
       across the UAE, GCC, and globally.
     </p>
