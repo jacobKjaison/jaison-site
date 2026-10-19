@@ -14,24 +14,28 @@ export default function Home() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
 
-   async function handleResumeSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSubmitting(true);
-    await fetch("https://formspree.io/f/xjygpweg", {
+   
+  
+  async function handleResumeSubmit(e: React.FormEvent) {
+  e.preventDefault();
+  setSubmitting(true);
+  try {
+    const res = await fetch("/api/send-resume", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ name, email, _subject: "Resume Download Request" }),
-    }).catch(() => {});
-    const link = document.createElement("a");
-    link.href = "/Jaison-Jacob-Resume.pdf";
-    link.download = "Jaison-Jacob-Resume.pdf";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email }),
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error("Failed");
+  } catch {
+    alert("Something went wrong. Please email jacob.jaison@hotmail.com directly.");
     setSubmitting(false);
-    setDone(true);
-    setTimeout(() => { setShowModal(false); setDone(false); setName(""); setEmail(""); }, 1500);
+    return;
   }
+  setSubmitting(false);
+  setDone(true);
+  setTimeout(() => { setShowModal(false); setDone(false); setName(""); setEmail(""); }, 2000);
+}
 
 
  return (
@@ -44,8 +48,8 @@ export default function Home() {
                 <svg className="h-10 w-10 text-green-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
                 </svg>
-                <p className="font-semibold text-neutral-900 dark:text-white">Downloading…</p>
-                <p className="text-sm text-neutral-500">Thanks! Your download has started.</p>
+                <p className="font-semibold text-neutral-900 dark:text-white">Resume Sent…</p>
+                <p className="text-sm text-neutral-500">Check your inbox — it should arrive shortly.</p>
               </div>
             ) : (
               <>
@@ -56,7 +60,7 @@ export default function Home() {
                 </button>
                 <p className="text-xs font-semibold uppercase tracking-widest text-blue-600 mb-2">One quick step</p>
                 <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-white mb-1">Download Resume</h2>
-                <p className="text-sm text-neutral-500 mb-6">Enter your details and the PDF will download instantly.</p>
+                <p className="text-sm text-neutral-500 mb-6">Enter your details and the resume will be emailed to you instantly.</p>
                 <form onSubmit={handleResumeSubmit} className="space-y-4">
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-widest text-neutral-400 mb-1.5">Your Name</label>
@@ -70,7 +74,7 @@ export default function Home() {
                   </div>
                   <button type="submit" disabled={submitting}
                     className="w-full rounded-xl bg-neutral-900 dark:bg-white px-5 py-3 text-sm font-semibold text-white dark:text-neutral-900 hover:bg-neutral-700 transition disabled:opacity-60">
-                    {submitting ? "Please wait…" : "Download PDF →"}
+                    {submitting ? "Sending..." : "Email Me the Resume →"}
                   </button>
                 </form>
                 <p className="mt-4 text-center text-[11px] text-neutral-400">Your details are kept private and never shared.</p>
