@@ -25,30 +25,42 @@ export async function POST(req: NextRequest) {
     await resend.emails.send({
       from: "Jaison Jacob <noreply@jacobjaison.com>",
       to: email,
-      subject: "Jaison Jacob – Resume",
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #1a1a1a;">Hi ${name},</h2>
-          <p style="color: #444; line-height: 1.6;">
-            Thank you for your interest! Please find my resume attached to this email.
-          </p>
-          <p style="color: #444; line-height: 1.6;">
-            I'm currently available and open to Director / Head-of-function roles in 
-            Digital Transformation, IT Delivery, and Programme Management across the 
-            UAE, GCC, and globally.
-          </p>
-          <p style="color: #444; line-height: 1.6;">
-            Feel free to reach out directly at 
-            <a href="mailto:jacob.jaison@hotmail.com" style="color: #2563eb;">jacob.jaison@hotmail.com</a> 
-            if you'd like to connect.
-          </p>
-          <p style="color: #444;">
-            Best regards,<br/>
-            <strong>Jaison Jacob</strong><br/>
-            <a href="https://jacobjaison.com" style="color: #2563eb;">jacobjaison.com</a>
-          </p>
-        </div>
-      `,
+      subject: "Digital Transformation / Program & Project Management – Jaison Jacob",
+html: `
+  <div style="font-family: Georgia, serif; max-width: 620px; margin: 0 auto; color: #1a1a1a; line-height: 1.7;">
+    <p>Dear ${name},</p>
+
+    <p>Thank you for visiting my profile. Please find my resume attached for your consideration.</p>
+
+    <p>
+      I am a senior programme and transformation leader with 20+ years of experience delivering 
+      large-scale digital transformation, ERP implementations, and AI-enabled change programmes 
+      across the UAE and GCC. My work spans Oracle, Microsoft Dynamics 365, ERPNext, and Azure 
+      SaaS platforms — driving measurable outcomes across finance, operations, and technology functions.
+    </p>
+
+    <p>
+      I hold a PMP certification and am actively pursuing Director and Head-of-function roles in 
+      Digital Transformation, IT Delivery, and Programme Management. I am open to opportunities 
+      across the UAE, GCC, and globally.
+    </p>
+
+    <p>
+      I would welcome the opportunity to connect and explore how my experience can add value 
+      to your organisation. Please feel free to reach me at 
+      <a href="mailto:jacob.jaison@hotmail.com" style="color: #1a1a1a;">jacob.jaison@hotmail.com</a> 
+      or visit <a href="https://jacobjaison.com" style="color: #1a1a1a;">jacobjaison.com</a>.
+    </p>
+
+    <p style="margin-top: 32px;">
+      Yours sincerely,<br/>
+      <strong>Jaison Jacob, PMP</strong><br/>
+      <span style="font-size: 13px; color: #555;">Digital Transformation &amp; Programme Delivery Leader</span><br/>
+      <span style="font-size: 13px; color: #555;">Dubai, UAE</span><br/>
+      <a href="https://jacobjaison.com" style="font-size: 13px; color: #555;">jacobjaison.com</a>
+    </p>
+  </div>
+`,
       attachments: [
         {
           filename: "Jaison-Jacob-Resume.pdf",
