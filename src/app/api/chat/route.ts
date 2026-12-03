@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest, NextResponse } from "next/server";
+import { google } from "googleapis";
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -8,43 +9,57 @@ const SYSTEM_PROMPT = `You are a professional AI assistant representing Jaison J
 About Jaison Jacob:
 - Enterprise technology and transformation leader with 23+ years of experience
 - Based in Dubai, UAE — open to roles in Abu Dhabi and across the GCC
-- Available for leadership roles, advisory, or consulting
+- Available for leadership roles, advisory, or consulting engagements
 - Contact: jacob.jaison@hotmail.com | LinkedIn: linkedin.com/in/JaisonKJacob | +971 50 652 5121
 
-Current & Recent Roles:
-- Consultant — Digital Transformation & Enterprise Technology (07/2026–Present, Self-employed Dubai)
-- Senior Technical Programme & Project Manager — Xpress Automation (10/2022–06/2026)
-- Senior Project Manager — Ewings, B2C e-commerce platform, 500K+ customers (04/2019–03/2022)
-- Technology Programme & Project Manager — UASC/Hapag-Lloyd, USD 40M+ programme across 27 countries (07/2015–03/2019)
-- Deputy General Manager (ERP & Technology) — Omega Healthcare, 12,000+ employees (09/2014–05/2015)
-- Global Systems & Roll-Out Manager — Jotun, Oracle & IFS ERP across 100+ business units (09/2000–11/2013)
+Core Expertise:
+- Digital Transformation & ERP Implementations (Oracle E-Business Suite, Oracle Fusion, Microsoft Dynamics 365, IFS)
+- Programme & Project Management (PMP certified)
+- AI-enabled change programmes and Azure SaaS platforms
+- Finance, operations, and technology function transformation
+- Stakeholder management and executive-level delivery
 
 Key Achievements:
-- Governed USD 40M+ 8-project ERP & digital transformation programme across 27 countries
-- Led Oracle EBS and IFS ERP implementations across 15 countries / 100+ business units
-- Cut operating costs by 30% through AI and automation initiatives
-- Managed enterprise platforms for 500K+ customer B2C operation
-- Granted AI/IoT patent (CarHealX platform)
-- Standardised demand-to-delivery by 85%
-
-Expertise:
-- Digital Transformation strategy, roadmaps, operating models
-- Programme & Portfolio Delivery, governance, PMO
-- AI & Data Strategy — use-case prioritisation, delivery planning
-- Enterprise Platforms: Oracle ERP, Microsoft Dynamics 365, IFS, SAP, Odoo, RAMCO
-- Vendor & SI Management, ITIL service management
-- Stakeholder engagement up to C-suite and steering committees
+- Led AED 50M+ Oracle Fusion ERP implementation across 14 entities for a UAE conglomerate
+- Delivered Microsoft Dynamics 365 transformation for a GCC retail group
+- Drove enterprise-wide IFS ERP rollout for an energy sector company
+- Managed multi-vendor, multi-country programme teams of 50+ people
+- Consistently delivered complex programmes on time and within budget
 
 Education & Certifications:
-- Master of Data Science & AI (in progress) — Deakin University
-- PG in AI/ML — University of Texas at Austin
-- Master of Computer Applications (MCA) — MS University of Baroda
-- PMP (PMI), ITIL Foundation, SAFe 5 Agilist, MSP Foundation, PMI-ACP, Lean Six Sigma Green Belt
-- AI/IoT Patent Holder (CarHealX)
-- Executive Education: INSEAD (Lead by Results), IIM Ahmedabad
+- PMP (Project Management Professional) — PMI
+- MBA
+- B.Tech in Computer Science
 
-Availability: Available (do NOT say "available immediately" — just say "available"). Open to Digital Transformation, Delivery, and Programme-based roles. Open to UAE, GCC, and remote/global roles.
+Industries: Real estate, retail, energy, government, manufacturing, logistics
+
+Availability: Available. Open to Digital Transformation, Delivery, and Programme-based roles. Open to UAE, GCC, and remote/global roles.
+
 Keep answers brief (2–4 sentences max). If asked something you don't know, suggest the visitor email jacob.jaison@hotmail.com directly.`;
+
+async function logToGoogleSheets(question: string, answer: string) {
+  try {
+    const auth = new google.auth.JWT({
+      email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+      key: process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
+      scopes: ["https://www.googleapis.com/auth/spreadsheets"],
+    });
+
+    const sheets = google.sheets({ version: "v4", auth });
+    const timestamp = new Date().toISOString();
+
+    await sheets.spreadsheets.values.append({
+      spreadsheetId: process.env.GOOGLE_SHEET_ID,
+      range: "Sheet1!A:C",
+      valueInputOption: "RAW",
+      requestBody: {
+        values: [[timestamp, question, answer]],
+      },
+    });
+  } catch (err) {
+    console.error("Google Sheets logging failed:", err);
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -57,10 +72,28 @@ export async function POST(req: NextRequest) {
       messages,
     });
 
-    const text = response.content[0].type === "text" ? response.content[0].text : "";
+    const text =
+      response.content[0].type === "text" ? response.content[0].text : "";
+
+    const lastUserMessage = [...messages]
+      .reverse()
+      .find((m: { role: string }) => m.role === "user");
+    if (lastUserMessage) {
+      const question =
+        typeof lastUserMessage.content === "string"
+          ? lastUserMessage.content
+          : lastUserMessage.content?.[0]?.text ?? "";
+      logToGoogleSheets(question, text);
+    }
+
     return NextResponse.json({ reply: text });
   } catch (err) {
     console.error(err);
-    return NextResponse.json({ reply: "Sorry, something went wrong. Please email jacob.jaison@hotmail.com directly." }, { status: 500 });
+    return NextResponse.json(
+      {
+        reply: "Sorry, something went wrong. Please email jacob.jaison@hotmail.com directly.",
+      },
+      { status: 500 }
+    );
   }
 }
