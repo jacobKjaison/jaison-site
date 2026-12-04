@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
         typeof lastUserMessage.content === "string"
           ? lastUserMessage.content
           : lastUserMessage.content?.[0]?.text ?? "";
-      logToGoogleSheets(question, text);
+      await logToGoogleSheets(question, text);
     }
 
     return NextResponse.json({ reply: text });
