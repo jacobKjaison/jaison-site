@@ -17,10 +17,17 @@ export default function ChatWidget() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const [chatEnabled, setChatEnabled] = useState(true);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
+
+  useEffect(() => {
+  fetch("/api/chat-status")
+    .then(r => r.json())
+    .then(d => setChatEnabled(d.enabled));
+}, []);
 
   async function send(text: string) {
     if (!text.trim() || loading) return;
@@ -45,10 +52,11 @@ export default function ChatWidget() {
     }
   }
 
+  
   return (
     <>
       {/* Floating button */}
-      <button
+      {chatEnabled && <button
         onClick={() => setOpen(!open)}
         className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-neutral-900 text-white shadow-lg hover:bg-neutral-700 transition"
         aria-label="Chat with AI"
@@ -62,7 +70,7 @@ export default function ChatWidget() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
           </svg>
         )}
-      </button>
+      </button>}
 
       {/* Chat panel */}
       {open && (
